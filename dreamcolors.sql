@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: May 08, 2026 at 01:17 AM
+-- Generation Time: May 11, 2026 at 06:32 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -61,6 +61,18 @@ CREATE TABLE `horarios` (
   `dia_semana` enum('Lunes','Martes','Miércoles','Jueves','Viernes','Sábado') NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `horarios`
+--
+
+INSERT INTO `horarios` (`id`, `horario_inicio`, `horario_fin`, `dia_semana`) VALUES
+(1, '09:00:00', '20:00:00', 'Lunes'),
+(2, '09:00:00', '20:00:00', 'Martes'),
+(3, '09:00:00', '20:00:00', 'Miércoles'),
+(4, '09:00:00', '20:00:00', 'Jueves'),
+(5, '09:00:00', '20:00:00', 'Viernes'),
+(6, '09:00:00', '20:00:00', 'Sábado');
+
 -- --------------------------------------------------------
 
 --
@@ -112,6 +124,14 @@ CREATE TABLE `reservas` (
   `estado` enum('pendiente','confirmada','cancelada') DEFAULT 'pendiente'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `reservas`
+--
+
+INSERT INTO `reservas` (`id`, `usuario_id`, `servicio_id`, `fecha_hora`, `estado`) VALUES
+(3, 2, 6, '2026-05-12 12:30:00', 'cancelada'),
+(4, 2, 4, '2026-05-11 18:30:00', 'cancelada');
+
 -- --------------------------------------------------------
 
 --
@@ -136,9 +156,9 @@ INSERT INTO `servicios` (`id`, `nombre`, `descripcion`, `precio`, `duracion_minu
 (1, 'Peinado corto o normal', 'Incluye lavado y acondicionamiento', 15.00, 45, 1, 0),
 (2, 'Peinado XXL', 'Incluye lavado y acondicionamiento', 18.00, 60, 1, 0),
 (3, 'Peinar con difusor', 'Difusor bien trabajado', 8.00, 30, 1, 0),
-(4, 'Color', 'Servicio de coloración', 28.00, 90, 1, 0),
+(4, 'Color', 'Servicio de coloración', 28.00, 90, 1, 1),
 (5, 'Mechas con matiz o color', 'Mechas con matiz o color', 50.00, 150, 1, 0),
-(6, 'Balayage y peinar', 'Balayage completo con peinado', 90.00, 240, 1, 0),
+(6, 'Balayage y peinar', 'Balayage completo con peinado', 90.00, 240, 1, 1),
 (7, 'Cortar mujer', 'Corte de cabello mujer', 17.00, 45, 1, 0),
 (8, 'Cortar hombre', 'Corte de cabello hombre', 15.00, 30, 1, 0),
 (9, 'Cortar niños hasta 10 años', 'Corte infantil', 10.00, 30, 1, 0),
@@ -175,6 +195,8 @@ INSERT INTO `tipo_servicios` (`id`, `categoria`) VALUES
 (1, 'peluqueria'),
 (2, 'estetica');
 
+-- --------------------------------------------------------
+
 --
 -- Table structure for table `usuarios`
 --
@@ -195,7 +217,7 @@ CREATE TABLE `usuarios` (
 --
 
 INSERT INTO `usuarios` (`id`, `nombre`, `apellido`, `email`, `password`, `telefono`, `rol`, `penalizaciones`) VALUES
-(2, 'Alejandro', 'Piacquadio', 'apiacquadiol@gmail.com', '$2y$10$63T8AnraLSLj7pvBVu71o.L/SBuGSJtB4LYvXaZbGyE/SsUSkLg7m', '610838491', 'cliente', 0);
+(2, 'Alejandro', 'Piacquadio', 'apiacquadiol@gmail.com', '$2y$10$63T8AnraLSLj7pvBVu71o.L/SBuGSJtB4LYvXaZbGyE/SsUSkLg7m', '610838491', 'admin', 0);
 
 --
 -- Indexes for dumped tables
@@ -246,9 +268,6 @@ ALTER TABLE `servicios`
 ALTER TABLE `tipo_servicios`
   ADD PRIMARY KEY (`id`);
 
-ALTER TABLE `tipo_servicios`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
 --
 -- Indexes for table `usuarios`
 --
@@ -270,7 +289,7 @@ ALTER TABLE `bonos`
 -- AUTO_INCREMENT for table `horarios`
 --
 ALTER TABLE `horarios`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `opiniones`
@@ -288,36 +307,42 @@ ALTER TABLE `promociones`
 -- AUTO_INCREMENT for table `reservas`
 --
 ALTER TABLE `reservas`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `servicios`
 --
 ALTER TABLE `servicios`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=25;
 
 --
+-- AUTO_INCREMENT for table `tipo_servicios`
+--
+ALTER TABLE `tipo_servicios`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
 --
 -- AUTO_INCREMENT for table `usuarios`
 --
 ALTER TABLE `usuarios`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- Constraints for dumped tables
 --
-ALTER TABLE `servicios`
-  ADD CONSTRAINT `servicios_ibfk_1`
-  FOREIGN KEY (`tipoServicio`)
-  REFERENCES `tipo_servicios` (`id`)
-  ON UPDATE CASCADE
-  ON DELETE RESTRICT;
+
 --
 -- Constraints for table `reservas`
 --
 ALTER TABLE `reservas`
   ADD CONSTRAINT `reservas_ibfk_1` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`),
   ADD CONSTRAINT `reservas_ibfk_2` FOREIGN KEY (`servicio_id`) REFERENCES `servicios` (`id`);
+
+--
+-- Constraints for table `servicios`
+--
+ALTER TABLE `servicios`
+  ADD CONSTRAINT `servicios_ibfk_1` FOREIGN KEY (`tipoServicio`) REFERENCES `tipo_servicios` (`id`) ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
