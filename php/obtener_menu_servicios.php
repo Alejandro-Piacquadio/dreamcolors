@@ -10,7 +10,7 @@ $menu = [
 ];
 
 $esTratamientoCapilar = function ($nombre) {
-    $nombre = mb_strtolower($nombre, 'UTF-8');
+    $nombre = strtolower($nombre);
     $palabras = ['tratamiento', 'queratina', 'botox', 'promocion', 'promoción', 'extra producto'];
 
     foreach ($palabras as $palabra) {
@@ -22,16 +22,23 @@ $esTratamientoCapilar = function ($nombre) {
     return false;
 };
 
-$resultado = $con->query('SELECT id, nombre, tipoServicio FROM servicios ORDER BY nombre ASC');
+$resultado = $con->query(
+    'SELECT s.id, s.nombre, s.tipoServicio, ts.categoria
+     FROM servicios s
+     JOIN tipo_servicios ts ON s.tipoServicio = ts.id
+     ORDER BY s.nombre ASC'
+);
 
 if ($resultado) {
     while ($servicio = $resultado->fetch_assoc()) {
         $item = [
             'id' => (int)$servicio['id'],
-            'nombre' => $servicio['nombre']
+            'nombre' => $servicio['nombre'],
+            'tipoServicio' => (int)$servicio['tipoServicio'],
+            'categoria' => $servicio['categoria']
         ];
 
-        if ($servicio['tipoServicio'] === 'estetica') {
+        if ($servicio['categoria'] === 'estetica') {
             $menu['estetica'][] = $item;
             continue;
         }

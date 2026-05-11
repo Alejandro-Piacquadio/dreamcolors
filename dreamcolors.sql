@@ -124,7 +124,7 @@ CREATE TABLE `servicios` (
   `descripcion` text DEFAULT NULL,
   `precio` decimal(6,2) NOT NULL,
   `duracion_minutos` int(11) NOT NULL,
-  `tipoServicio` enum('estetica','peluqueria') NOT NULL,
+  `tipoServicio` int(11) NOT NULL,
   `reservas` int(11) DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -133,28 +133,28 @@ CREATE TABLE `servicios` (
 --
 
 INSERT INTO `servicios` (`id`, `nombre`, `descripcion`, `precio`, `duracion_minutos`, `tipoServicio`, `reservas`) VALUES
-(1, 'Peinado corto o normal', 'Incluye lavado y acondicionamiento', 15.00, 45, 'peluqueria', 0),
-(2, 'Peinado XXL', 'Incluye lavado y acondicionamiento', 18.00, 60, 'peluqueria', 0),
-(3, 'Peinar con difusor', 'Difusor bien trabajado', 8.00, 30, 'peluqueria', 0),
-(4, 'Color', 'Servicio de coloración', 28.00, 90, 'peluqueria', 0),
-(5, 'Mechas con matiz o color', 'Mechas con matiz o color', 50.00, 150, 'peluqueria', 0),
-(6, 'Balayage y peinar', 'Balayage completo con peinado', 90.00, 240, 'peluqueria', 0),
-(7, 'Cortar mujer', 'Corte de cabello mujer', 17.00, 45, 'peluqueria', 0),
-(8, 'Cortar hombre', 'Corte de cabello hombre', 15.00, 30, 'peluqueria', 0),
-(9, 'Cortar niños hasta 10 años', 'Corte infantil', 10.00, 30, 'peluqueria', 0),
-(10, 'Moldeado', 'Moldeado capilar', 45.00, 120, 'peluqueria', 0),
-(11, 'Tratamiento de queratina', 'Tratamiento capilar queratina', 120.00, 180, 'peluqueria', 0),
-(12, 'Tratamiento de botox capilar', 'Botox para cabello', 60.00, 120, 'peluqueria', 0),
-(13, 'Depilación labio superior o cejas', 'Depilación facial', 3.00, 15, 'estetica', 0),
-(14, 'Primera puesta pestañas 1D/2D/3D', 'Extensiones de pestañas', 45.00, 120, 'estetica', 0),
-(15, 'Primera puesta efecto Kardashian', 'Pestañas efecto Kardashian', 60.00, 150, 'estetica', 0),
-(16, 'Relleno pestañas 1D/2D/3D', 'Relleno extensiones pestañas', 30.00, 90, 'estetica', 0),
-(17, 'Relleno efecto Kardashian', 'Relleno efecto Kardashian', 45.00, 120, 'estetica', 0),
-(18, 'Manicura semipermanente', 'Manicura semipermanente', 15.00, 60, 'estetica', 0),
-(19, 'Manicura rubber', 'Manicura rubber', 22.00, 75, 'estetica', 0),
-(20, 'Acrílico o gel (primera puesta)', 'Uñas acrílicas o gel', 29.50, 120, 'estetica', 0),
-(21, 'Relleno acrílico o gel', 'Relleno uñas', 22.00, 90, 'estetica', 0),
-(22, 'Pack manos y pies semipermanente', 'Pack completo manos y pies', 29.50, 120, 'estetica', 0);
+(1, 'Peinado corto o normal', 'Incluye lavado y acondicionamiento', 15.00, 45, 1, 0),
+(2, 'Peinado XXL', 'Incluye lavado y acondicionamiento', 18.00, 60, 1, 0),
+(3, 'Peinar con difusor', 'Difusor bien trabajado', 8.00, 30, 1, 0),
+(4, 'Color', 'Servicio de coloración', 28.00, 90, 1, 0),
+(5, 'Mechas con matiz o color', 'Mechas con matiz o color', 50.00, 150, 1, 0),
+(6, 'Balayage y peinar', 'Balayage completo con peinado', 90.00, 240, 1, 0),
+(7, 'Cortar mujer', 'Corte de cabello mujer', 17.00, 45, 1, 0),
+(8, 'Cortar hombre', 'Corte de cabello hombre', 15.00, 30, 1, 0),
+(9, 'Cortar niños hasta 10 años', 'Corte infantil', 10.00, 30, 1, 0),
+(10, 'Moldeado', 'Moldeado capilar', 45.00, 120, 1, 0),
+(11, 'Tratamiento de queratina', 'Tratamiento capilar queratina', 120.00, 180, 1, 0),
+(12, 'Tratamiento de botox capilar', 'Botox para cabello', 60.00, 120, 1, 0),
+(13, 'Depilación labio superior o cejas', 'Depilación facial', 3.00, 15, 2, 0),
+(14, 'Primera puesta pestañas 1D/2D/3D', 'Extensiones de pestañas', 45.00, 120, 2, 0),
+(15, 'Primera puesta efecto Kardashian', 'Pestañas efecto Kardashian', 60.00, 150, 2, 0),
+(16, 'Relleno pestañas 1D/2D/3D', 'Relleno extensiones pestañas', 30.00, 90, 2, 0),
+(17, 'Relleno efecto Kardashian', 'Relleno efecto Kardashian', 45.00, 120, 2, 0),
+(18, 'Manicura semipermanente', 'Manicura semipermanente', 15.00, 60, 2, 0),
+(19, 'Manicura rubber', 'Manicura rubber', 22.00, 75, 2, 0),
+(20, 'Acrílico o gel (primera puesta)', 'Uñas acrílicas o gel', 29.50, 120, 2, 0),
+(21, 'Relleno acrílico o gel', 'Relleno uñas', 22.00, 90, 2, 0),
+(22, 'Pack manos y pies semipermanente', 'Pack completo manos y pies', 29.50, 120, 2, 0);
 
 -- --------------------------------------------------------
 
@@ -164,10 +164,16 @@ INSERT INTO `servicios` (`id`, `nombre`, `descripcion`, `precio`, `duracion_minu
 
 CREATE TABLE `tipo_servicios` (
   `id` int(11) NOT NULL,
-  `categoria` enum('estetica','peluqueria') NOT NULL
+  `categoria` varchar(50) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- --------------------------------------------------------
+--
+-- Dumping data for table `tipo_servicios`
+--
+
+INSERT INTO `tipo_servicios` (`id`, `categoria`) VALUES
+(1, 'peluqueria'),
+(2, 'estetica');
 
 --
 -- Table structure for table `usuarios`
@@ -231,13 +237,17 @@ ALTER TABLE `reservas`
 -- Indexes for table `servicios`
 --
 ALTER TABLE `servicios`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `tipoServicio` (`tipoServicio`);
 
 --
 -- Indexes for table `tipo_servicios`
 --
 ALTER TABLE `tipo_servicios`
   ADD PRIMARY KEY (`id`);
+
+ALTER TABLE `tipo_servicios`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- Indexes for table `usuarios`
@@ -287,11 +297,6 @@ ALTER TABLE `servicios`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
--- AUTO_INCREMENT for table `tipo_servicios`
---
-ALTER TABLE `tipo_servicios`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
 --
 -- AUTO_INCREMENT for table `usuarios`
 --
@@ -301,7 +306,12 @@ ALTER TABLE `usuarios`
 --
 -- Constraints for dumped tables
 --
-
+ALTER TABLE `servicios`
+  ADD CONSTRAINT `servicios_ibfk_1`
+  FOREIGN KEY (`tipoServicio`)
+  REFERENCES `tipo_servicios` (`id`)
+  ON UPDATE CASCADE
+  ON DELETE RESTRICT;
 --
 -- Constraints for table `reservas`
 --

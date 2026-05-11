@@ -195,7 +195,10 @@ const userDropdown = document.querySelector("[data-user-dropdown]");
 const adminLink = document.querySelector("[data-admin-link]");
 const logoutButton = document.querySelector("[data-logout-button]");
 const reservasLink = document.querySelector("[data-reservas-link]");
-const serviceMenuLists = document.querySelectorAll("[data-service-menu]");
+const mainMenu = document.querySelector("[data-main-menu]");
+const mainMenuLoading = document.querySelector("[data-main-menu-loading]");
+const fixedReservationLinks = Array.from(document.querySelectorAll(".home-header__nav-link"))
+    .filter((link) => link.textContent.trim().toLowerCase() === "reservas");
 
 const escapeHtml = (value) => {
     return String(value ?? "")
@@ -255,42 +258,51 @@ if (logoutButton) {
 }
 
 if (reservasLink) {
-    reservasLink.addEventListener("click", (event) => {
-        event.preventDefault();
-    });
+    reservasLink.href = "reservar.html#mis-reservas";
 }
+
+fixedReservationLinks.forEach((link) => {
+    link.href = "reservar.html";
+
+    if ((document.body.dataset.activeMenu || "") === "reservas") {
+        link.classList.add("is-active");
+    }
+});
 
 window.setAuthenticatedUser = setAuthenticatedUser;
 loadSession();
 
-const renderServiceMenuList = (list, items) => {
-    if (!items || items.length === 0) {
-        list.innerHTML = '<li class="home-header__mega-loading">Sin servicios disponibles</li>';
+const renderMainMenu = (items) => {
+    if (!mainMenu) {
         return;
     }
 
-    list.innerHTML = items.map((item) => {
-        return `<li><a class="home-header__mega-item" href="#" data-service-id="${escapeHtml(item.id)}">${escapeHtml(item.nombre)}</a></li>`;
+    const activeMenu = document.body.dataset.activeMenu || "";
+
+    mainMenu.innerHTML = items.map((item) => {
+        const activeClass = item.slug === activeMenu ? " is-active" : "";
+
+        return `<a class="home-header__nav-link${activeClass}" href="${escapeHtml(item.href)}" data-menu-slug="${escapeHtml(item.slug)}">${escapeHtml(item.label)}</a>`;
     }).join("");
 };
 
-const loadServiceMenu = async () => {
-    if (serviceMenuLists.length === 0) {
+const loadMainMenu = async () => {
+    if (!mainMenu) {
         return;
     }
 
     try {
-        const response = await fetch("php/obtener_menu_servicios.php");
-        const menu = await response.json();
+        const response = await fetch("php/obtener_menu_principal.php");
+        const items = await response.json();
 
-        serviceMenuLists.forEach((list) => {
-            renderServiceMenuList(list, menu[list.dataset.serviceMenu] || []);
-        });
+        renderMainMenu(items);
     } catch (error) {
-        serviceMenuLists.forEach((list) => {
-            list.innerHTML = '<li class="home-header__mega-loading">No se pudieron cargar</li>';
-        });
+        mainMenu.innerHTML = "";
+    } finally {
+        if (mainMenuLoading) {
+            mainMenuLoading.hidden = true;
+        }
     }
 };
 
-loadServiceMenu();
+loadMainMenu();

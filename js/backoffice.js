@@ -1,5 +1,7 @@
 const app = document.querySelector("[data-admin-app]");
 const blocked = document.querySelector("[data-admin-blocked]");
+const tabButtons = document.querySelectorAll("[data-admin-tab]");
+const adminSections = document.querySelectorAll("[data-admin-section]");
 const tableBody = document.querySelector("[data-services-table]");
 const countLabel = document.querySelector("[data-services-count]");
 const alertBox = document.querySelector("[data-alert]");
@@ -9,8 +11,12 @@ const serviceForm = document.querySelector("[data-service-form]");
 const newServiceButton = document.querySelector("[data-new-service]");
 const cancelFormButton = document.querySelector("[data-cancel-form]");
 const logoutButton = document.querySelector("[data-logout-button]");
+const scheduleCreateForm = document.querySelector("[data-schedule-create-form]");
+const scheduleList = document.querySelector("[data-schedule-list]");
+const scheduleStatus = document.querySelector("[data-schedule-status]");
 
 let services = [];
+let schedules = [];
 
 const showAlert = (message, type = "error") => {
     alertBox.textContent = message;
@@ -39,6 +45,23 @@ const escapeHtml = (value) => {
         .replaceAll("'", "&#039;");
 };
 
+const toTimeInputValue = (value) => {
+    return String(value || "").slice(0, 5);
+};
+
+const activateSection = (sectionName) => {
+    tabButtons.forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.adminTab === sectionName);
+    });
+
+    adminSections.forEach((section) => {
+        section.hidden = section.dataset.adminSection !== sectionName;
+    });
+
+    hideAlert();
+    closeForm();
+};
+
 const renderServices = () => {
     countLabel.textContent = `${services.length} servicios`;
 
@@ -50,7 +73,8 @@ const renderServices = () => {
     tableBody.innerHTML = services.map((service) => {
         const description = service.descripcion || "";
         const shortDescription = description.length > 54 ? `${description.slice(0, 54)}...` : description;
-        const categoryLabel = service.tipoServicio === "peluqueria" ? "Peluqueria" : "Estetica";
+        const category = service.categoria || "";
+        const categoryLabel = category === "peluqueria" ? "Peluqueria" : "Estetica";
 
         return `
             <tr>
@@ -59,7 +83,7 @@ const renderServices = () => {
                 <td>${escapeHtml(shortDescription)}</td>
                 <td>${formatPrice(service.precio)}</td>
                 <td>${escapeHtml(service.duracion_minutos)} min</td>
-                <td><span class="badge badge-${escapeHtml(service.tipoServicio)}">${categoryLabel}</span></td>
+                <td><span class="badge badge-${escapeHtml(category)}">${categoryLabel}</span></td>
                 <td>
                     <div class="row-actions">
                         <button class="btn btn-gray" type="button" data-edit-service="${service.id}">Editar</button>
@@ -75,6 +99,96 @@ const loadServices = async () => {
     const response = await fetch("php/obtener_servicios.php");
     services = await response.json();
     renderServices();
+};
+
+const renderSchedules = () => {
+    if (!scheduleList || !scheduleStatus) {
+        return;
+    }
+
+    if (schedules.length === 0) {
+        scheduleStatus.textContent = "No hay horarios creados en la base de datos.";
+        scheduleList.innerHTML = "";
+        return;
+    }
+
+    scheduleStatus.textContent = `${schedules.length} dias configurados`;
+    scheduleList.innerHTML = schedules.map((schedule) => `
+        <form class="schedule-row" data-schedule-form="${escapeHtml(schedule.id)}">
+            <strong>${escapeHtml(schedule.dia_semana)}</strong>
+            <label>
+                <span>Apertura</span>
+                <input type="time" name="horario_inicio" value="${escapeHtml(toTimeInputValue(schedule.horario_inicio))}" required>
+            </label>
+            <label>
+                <span>Cierre</span>
+                <input type="time" name="horario_fin" value="${escapeHtml(toTimeInputValue(schedule.horario_fin))}" required>
+            </label>
+            <div class="schedule-actions">
+                <button class="btn btn-gold" type="submit">Guardar</button>
+                <button class="btn btn-red" type="button" data-delete-schedule="${escapeHtml(schedule.id)}">Borrar</button>
+            </div>
+        </form>
+    `).join("");
+};
+
+const loadSchedules = async () => {
+    if (!scheduleStatus) {
+        return;
+    }
+
+    scheduleStatus.textContent = "Cargando horarios...";
+
+    const response = await fetch("admin/horarios/");
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.mensaje || "No se pudieron cargar los horarios.");
+    }
+
+    schedules = result;
+    renderSchedules();
+};
+
+const saveSchedule = async (form) => {
+    const id = form.dataset.scheduleForm;
+    const horarioInicio = form.elements.horario_inicio.value;
+    const horarioFin = form.elements.horario_fin.value;
+
+    const result = await requestJson(`admin/horarios/actualizar.php?id=${id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+            horario_inicio: `${horarioInicio}:00`,
+            horario_fin: `${horarioFin}:00`,
+        }),
+    });
+
+    showAlert(result.mensaje, "success");
+    await loadSchedules();
+};
+
+const createSchedule = async () => {
+    const result = await requestJson("admin/horarios/crear.php", {
+        method: "POST",
+        body: JSON.stringify({
+            dia_semana: scheduleCreateForm.elements.dia_semana.value,
+            horario_inicio: `${scheduleCreateForm.elements.horario_inicio.value}:00`,
+            horario_fin: `${scheduleCreateForm.elements.horario_fin.value}:00`,
+        }),
+    });
+
+    showAlert(result.mensaje, "success");
+    scheduleCreateForm.reset();
+    await loadSchedules();
+};
+
+const deleteSchedule = async (id) => {
+    const result = await requestJson(`admin/horarios/borrar.php?id=${id}`, {
+        method: "DELETE",
+    });
+
+    showAlert(result.mensaje, "success");
+    await loadSchedules();
 };
 
 const openForm = (service = null) => {
@@ -95,7 +209,7 @@ const openForm = (service = null) => {
     fields.descripcion.value = service.descripcion || "";
     fields.precio.value = service.precio;
     fields.duracion_minutos.value = service.duracion_minutos;
-    fields.tipoServicio.value = service.tipoServicio;
+    fields.tipoServicio.value = service.categoria;
 };
 
 const closeForm = () => {
@@ -117,11 +231,32 @@ const requestService = async (url, formData) => {
     return result;
 };
 
+const requestJson = async (url, options = {}) => {
+    const response = await fetch(url, {
+        headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {}),
+        },
+        ...options,
+    });
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.mensaje || "No se pudo completar la accion.");
+    }
+
+    return result;
+};
+
 const verifyAdmin = async () => {
     const response = await fetch("php/sesion.php");
     const result = await response.json();
     return result.autenticado && result.usuario && result.usuario.rol === "admin";
 };
+
+tabButtons.forEach((button) => {
+    button.addEventListener("click", () => activateSection(button.dataset.adminTab));
+});
 
 newServiceButton.addEventListener("click", () => openForm());
 cancelFormButton.addEventListener("click", closeForm);
@@ -131,7 +266,7 @@ serviceForm.addEventListener("submit", async (event) => {
 
     const formData = new FormData(serviceForm);
     const isEditing = Boolean(formData.get("id"));
-    const url = isEditing ? "php/modificar_servicio.php" : "php/añadir_servicio.php";
+    const url = isEditing ? "php/modificar_servicio.php" : "php/anadir_servicio.php";
 
     try {
         const result = await requestService(url, formData);
@@ -175,6 +310,62 @@ tableBody.addEventListener("click", async (event) => {
     }
 });
 
+if (scheduleList) {
+    scheduleList.addEventListener("submit", async (event) => {
+        const form = event.target.closest("[data-schedule-form]");
+
+        if (!form) {
+            return;
+        }
+
+        event.preventDefault();
+        hideAlert();
+
+        try {
+            await saveSchedule(form);
+        } catch (error) {
+            showAlert(error.message);
+        }
+    });
+
+    scheduleList.addEventListener("click", async (event) => {
+        const deleteButton = event.target.closest("[data-delete-schedule]");
+
+        if (!deleteButton) {
+            return;
+        }
+
+        const id = deleteButton.dataset.deleteSchedule;
+        const schedule = schedules.find((item) => String(item.id) === String(id));
+        const label = schedule ? schedule.dia_semana : "este horario";
+
+        if (!confirm(`Seguro que quieres borrar el horario de ${label}?`)) {
+            return;
+        }
+
+        hideAlert();
+
+        try {
+            await deleteSchedule(id);
+        } catch (error) {
+            showAlert(error.message);
+        }
+    });
+}
+
+if (scheduleCreateForm) {
+    scheduleCreateForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        hideAlert();
+
+        try {
+            await createSchedule();
+        } catch (error) {
+            showAlert(error.message);
+        }
+    });
+}
+
 logoutButton.addEventListener("click", async () => {
     await fetch("php/cerrar_sesion.php", { method: "POST" });
     window.location.href = "index.html";
@@ -190,7 +381,20 @@ logoutButton.addEventListener("click", async () => {
         }
 
         app.hidden = false;
-        await loadServices();
+        try {
+            await loadServices();
+        } catch (error) {
+            showAlert(error.message);
+        }
+
+        try {
+            await loadSchedules();
+        } catch (error) {
+            if (scheduleStatus) {
+                scheduleStatus.textContent = error.message;
+            }
+            showAlert(error.message);
+        }
     } catch (error) {
         blocked.hidden = false;
     }

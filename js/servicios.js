@@ -1,56 +1,70 @@
-// Carga los servicios desde PHP y los muestra como tarjetas
-const grid   = document.getElementById('grid');
-const estado = document.getElementById('estado');
+(function () {
+const servicesGrid = document.querySelector("[data-services-grid]");
+const serviceCategory = document.body.dataset.serviceCategory || "";
 
-async function cargarServicios(tipo) {
-    // Limpiar tarjetas anteriores
-    grid.innerHTML = '<p id="estado">Cargando servicios…</p>';
+const escapeHtml = (value) => {
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+};
 
-    const url = tipo ? 'php/obtener_servicios.php?tipo=' + tipo : 'php/obtener_servicios.php';
+const formatPrice = (value) => {
+    return Number(value).toLocaleString("es-ES", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
+};
+
+const renderService = (service) => {
+    const price = formatPrice(service.precio);
+    const description = service.descripcion || "Sin descripcion.";
+
+    return `
+        <a class="service-card" href="reservar.html?servicio_id=${encodeURIComponent(service.id)}" data-service-id="${escapeHtml(service.id)}">
+            <span class="service-card__meta">
+                <span>${escapeHtml(service.categoria)}</span>
+                <span>${escapeHtml(service.duracion_minutos)} min</span>
+            </span>
+            <span>
+                <h2 class="service-card__title">${escapeHtml(service.nombre)}</h2>
+                <p class="service-card__description">${escapeHtml(description)}</p>
+            </span>
+            <span class="service-card__footer">
+                <span class="service-card__price">${price} EUR</span>
+                <span class="service-card__duration">Reservar</span>
+            </span>
+        </a>
+    `;
+};
+
+const loadServices = async () => {
+    if (!servicesGrid || !serviceCategory) {
+        return;
+    }
+
+    servicesGrid.innerHTML = '<p class="services-empty">Cargando servicios...</p>';
 
     try {
-        const res = await fetch(url);
-        const servicios = await res.json();
+        const response = await fetch(`php/obtener_servicios.php?tipo=${encodeURIComponent(serviceCategory)}`);
+        const services = await response.json();
 
-        grid.innerHTML = '';
+        if (!response.ok) {
+            throw new Error(services.mensaje || "No se pudieron cargar los servicios.");
+        }
 
-        if (servicios.length === 0) {
-            grid.innerHTML = '<p id="estado">No hay servicios en esta categoría.</p>';
+        if (services.length === 0) {
+            servicesGrid.innerHTML = '<p class="services-empty">No hay servicios disponibles en esta categoria.</p>';
             return;
         }
 
-        servicios.forEach(function(s) {
-            const card = document.createElement('div');
-            card.className = 'card';
-
-            const etiqueta = s.tipoServicio === 'peluqueria' ? 'Peluquería' : 'Estética';
-            const precio = parseFloat(s.precio).toFixed(2).replace('.', ',');
-
-            card.innerHTML =
-                '<span class="card-badge ' + s.tipoServicio + '">' + etiqueta + '</span>' +
-                '<h3>' + s.nombre + '</h3>' +
-                '<p>' + (s.descripcion || 'Sin descripción.') + '</p>' +
-                '<div class="card-pie">' +
-                    '<span class="card-precio">' + precio + ' €</span>' +
-                    '<span class="card-duracion">' + s.duracion_minutos + ' min</span>' +
-                '</div>';
-
-            grid.appendChild(card);
-        });
-
-    } catch (err) {
-        grid.innerHTML = '<p id="estado">No se pudieron cargar los servicios.</p>';
+        servicesGrid.innerHTML = services.map(renderService).join("");
+    } catch (error) {
+        servicesGrid.innerHTML = '<p class="services-empty">No se pudieron cargar los servicios.</p>';
     }
-}
+};
 
-// Filtros
-document.querySelectorAll('.filtro').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-        document.querySelectorAll('.filtro').forEach(function(b) { b.classList.remove('activo'); });
-        btn.classList.add('activo');
-        cargarServicios(btn.dataset.tipo);
-    });
-});
-
-// Cargar al inicio
-cargarServicios('');
+loadServices();
+})();
